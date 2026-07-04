@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Orders – NILAYA Seller{% endblock %}
+
+{% block nav_links %}
+  <li class="nav-item"><a class="nav-link" href="{% url 'seller_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'seller_add_product' %}"><i class="bi bi-plus-circle"></i> Add Product</a></li>
+  <li class="nav-item"><a class="nav-link text-danger" href="{% url 'seller_logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-bag-check-fill text-danger me-2"></i>All Orders for Your Products</h4>
+
+{% if orders %}
+<div class="card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead style="background:#1a1a2e; color:white;">
+        <tr>
+          <th class="p-3">Order #</th>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Buyer</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for oi in orders %}
+        <tr>
+          <td class="ps-3 fw-bold">#{{ oi.order.id }}</td>
+          <td>{{ oi.product.name }}</td>
+          <td>{{ oi.quantity }}</td>
+          <td>₹{{ oi.price_at_purchase }}</td>
+          <td>{{ oi.order.buyer.user.username }}</td>
+          <td>{{ oi.order.created_at|date:"d M Y" }}</td>
+          <td>
+            {% if oi.order.status == 'pending' %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% elif oi.order.status == 'confirmed' %}
+              <span class="badge bg-primary">Confirmed</span>
+            {% elif oi.order.status == 'shipped' %}
+              <span class="badge bg-info text-dark">Shipped</span>
+            {% elif oi.order.status == 'delivered' %}
+              <span class="badge bg-success">Delivered</span>
+            {% else %}
+              <span class="badge bg-danger">Cancelled</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{% url 'seller_update_order_status' oi.order.id %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <select name="status" class="form-select form-select-sm" style="width:130px;">
+                <option value="pending" {% if oi.order.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="confirmed" {% if oi.order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                <option value="shipped" {% if oi.order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                <option value="delivered" {% if oi.order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                <option value="cancelled" {% if oi.order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-accent"><i class="bi bi-check2"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox" style="font-size:3rem;"></i>
+    <p class="mt-3">No orders yet. Keep promoting your products!</p>
+  </div>
+{% endif %}
+{% endblock %}
